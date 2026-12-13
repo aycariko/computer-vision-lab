@@ -1,6 +1,6 @@
-# Image Captioning – Attention Tabanlı Görüntü Altyazılama (Flickr8k)
+# Image Captioning – Attention Tabanlı Görüntü Altyazılama (Flickr30k)
 
-Bu proje, bir görüntüyü girdi olarak alıp o görüntüyü anlatan bir İngilizce cümle (caption) üreten **Encoder–Decoder + Attention** mimarisini PyTorch ile sıfırdan uygular. Eğitim ve değerlendirme [Flickr8k](https://www.kaggle.com/datasets/adityajn105/flickr8k) veri seti üzerinde yapılmıştır.
+Bu proje, bir görüntüyü girdi olarak alıp o görüntüyü anlatan bir İngilizce cümle (caption) üreten **Encoder–Decoder + Attention** mimarisini PyTorch ile sıfırdan uygular. Eğitim ve değerlendirme [Flickr30k](https://www.kaggle.com/datasets/adityajn105/flickr30k) veri seti üzerinde yapılmıştır.
 
 Tüm kod tek bir not defterinde toplanmıştır: `Image_Captioning.ipynb`
 
@@ -39,7 +39,7 @@ Başlangıç gizli durumları (`h0`, `c0`), encoder özelliklerinin ortalamasın
 
 | Bilgi | Değer |
 |---|---|
-| Veri seti | Flickr8k (`adityajn105/flickr8k`, Kaggle) |
+| Veri seti | Flickr30k (`adityajn105/flickr30k`, Kaggle) |
 | Toplam görüntü | 8.091 |
 | Görüntü başına caption | 5 |
 | Eğitim / Doğrulama | 6.472 / 1.619 görüntü (%80 / %20, `seed=42`) |
