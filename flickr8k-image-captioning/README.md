@@ -40,14 +40,14 @@ Başlangıç gizli durumları (`h0`, `c0`), encoder özelliklerinin ortalamasın
 | Bilgi | Değer |
 |---|---|
 | Veri seti | Flickr30k (`adityajn105/flickr30k`, Kaggle) |
-| Toplam görüntü | 8.091 |
+| Toplam görüntü | 31.783 |
 | Görüntü başına caption | 5 |
-| Eğitim / Doğrulama | 6.472 / 1.619 görüntü (%80 / %20, `seed=42`) |
-| Vocabulary boyutu | 2.658 (min. kelime frekansı = 5) |
+| Eğitim / Doğrulama | 25.426 / 6.357 görüntü (%80 / %20, `seed=42`) |
+| Vocabulary boyutu | 6.954 (min. kelime frekansı = 5) |
 
 Özel token'lar: `pad`, `startofseq`, `endofseq`, `unk`.
 
-Veri seti yerelde yoksa not defteri `kagglehub` ile otomatik indirir.
+`flickr30k/` klasöründe `Images/` ve `captions.txt` yoksa not defteri veriyi `kagglehub` ile otomatik indirir (yaklaşık 8 GB).
 
 ## Hiperparametreler
 
@@ -65,25 +65,25 @@ Veri seti yerelde yoksa not defteri `kagglehub` ile otomatik indirir.
 | Gradient clipping | `max_norm=5.0` |
 | Loss | `CrossEntropyLoss(ignore_index=pad)` |
 
-Toplam parametre sayısı **30.277.795**, bunların **6.769.763**'ü eğitilebilirdir (ResNet-50 dondurulmuştur).
+Toplam parametre sayısı **33.581.419**, bunların **10.073.387**'si eğitilebilirdir (ResNet-50 dondurulmuştur).
 
 ## Sonuçlar
 
-**Eğitim:** En iyi doğrulama kaybı **12. epoch**'ta elde edilmiştir (`val_loss = 2.814`). Sonraki epoch'larda eğitim kaybı düşmeye devam ederken doğrulama kaybı yükselmiş, yani model **overfitting** eğilimine girmiştir. Bu nedenle `best_checkpoint.pth` dosyası kullanılır.
+**Eğitim:** En iyi doğrulama kaybı **13. epoch**'ta elde edilmiştir (`val_loss = 2.937`). Sonraki epoch'larda eğitim kaybı düşmeye devam ederken (20. epoch'ta 2.540) doğrulama kaybı iyileşmemiş, 2.94–2.95 aralığında kalmıştır. Bu hafif bir **overfitting** işaretidir; çıkarımda `best_checkpoint.pth` kullanılır.
 
 **BLEU skorları** (doğrulama kümesinden ilk 300 görüntü):
 
 | Arama yöntemi | BLEU-1 | BLEU-4 |
 |---|---|---|
-| Greedy (`beam_size=1`) | 0.5964 | 0.1850 |
-| Beam Search (`beam_size=3`) | **0.6121** | **0.2142** |
+| Greedy (`beam_size=1`) | 0.6143 | 0.2087 |
+| Beam Search (`beam_size=3`) | **0.6200** | **0.2224** |
 
 **Örnek çıktı:**
 
-- Tahmin: `a man in a blue shirt is doing a trick on his skateboard`
-- Gerçek: *"Man in blue hat and blue and black striped shirt doing skateboarding trick on rock ."*
+- Tahmin: `a group of people are sitting around a table`
+- Gerçek: *"A group of men and women are sitting at a long table with papers ."*
 
-Ayrıca 50 doğrulama görüntüsü için üretilen caption'ların 49'u benzersizdir. Bu, modelin her görüntüye aynı cümleyi üretmediğini gösterir.
+Ayrıca 50 doğrulama görüntüsü için üretilen caption'ların 50'si de benzersizdir. Bu, modelin her görüntüye aynı cümleyi üretmediğini gösterir.
 
 ## Kurulum
 
@@ -135,9 +135,16 @@ visualize_attention(YOUR_IMAGE_PATH, trained_model, loaded_vocab)
 
 ## Bilinen Sınırlamalar ve Geliştirme Fikirleri
 
-- Flickr8k küçük bir veri setidir. Model sık görülen sahnelere (köpek, çocuk, kar, skateboard vb.) yönelir ve nadir nesnelerde `unk` benzeri hatalar yapabilir.
-- Doğrulama kaybı 12. epoch sonrası artmaktadır. Erken durdurma (early stopping), learning rate scheduler veya daha güçlü veri artırma (augmentation) denenebilir.
+- Model sık görülen sahne ve kalıplara yönelebilir. Greedy arama `unk` token'ını engellemediği için çıktıda `unk` görülebilir (beam search ve attention görselleştirmesi engeller).
+- Ayrı bir test kümesi yoktur: checkpoint seçimi ve BLEU ölçümü aynı doğrulama kümesi üzerinde yapılmıştır.
+- Doğrulama kaybı 13. epoch sonrası iyileşmemektedir. Erken durdurma (early stopping), learning rate scheduler veya daha güçlü veri artırma (augmentation) denenebilir.
 - ResNet-50'nin son blokları fine-tune edilebilir.
-- Daha büyük veri setleri (Flickr30k, MS COCO) veya Transformer tabanlı decoder ile sonuçlar iyileştirilebilir.
+- Daha büyük veri setleri (ör. MS COCO) veya Transformer tabanlı decoder ile sonuçlar iyileştirilebilir.
 - Değerlendirme yalnızca BLEU ile yapılmıştır. METEOR, CIDEr ve ROUGE-L gibi metrikler eklenebilir.
 - `vocab.pkl` `pickle` ile saklandığı için yalnızca güvendiğiniz kaynaklardan yüklemelisiniz.
+
+## Referanslar
+
+- Xu et al., *Show, Attend and Tell: Neural Image Caption Generation with Visual Attention*, 2015
+- Vinyals et al., *Show and Tell: A Neural Image Caption Generator*, 2015
+- He et al., *Deep Residual Learning for Image Recognition*, 2016
